@@ -21,11 +21,11 @@
         }
     },
     "##": "https://www.advancedinstaller.com/user-guide/exe-setup-file.html",
-    "bin": "raidrive.exe",
+    "bin": "RaiDrive.Mount.exe",
     "shortcuts": [
         [
-            "raidrive.exe",
-            "RaiDrive"
+            "RaiDrive.Mount.exe",
+            "RaiDrive Mount"
         ]
     ],
     "checkver": {
