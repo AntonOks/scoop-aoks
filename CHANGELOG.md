@@ -2,6 +2,28 @@
 
 All notable changes to this repository's tooling and manifests are documented in this file.
 
+## [next] - 2026-11-30
+
+### Fixed
+
+- `bin/Update-AutoupdateManifests.ps1`
+  - Stop parsing `checkver.ps1`'s captured output with fixed per-app offsets
+    (`$i + 1`, `$i + 3`, `$i + 4`). That layout only holds as long as `checkver.ps1`
+    emits exactly 2 or 4 `Write-Host` records per app; any extra/missing message
+    (for example on some of its error paths) silently misaligned the parsing.
+    Each app's block is now delimited by scanning for the next "start of block"
+    record, and the "autoupdate available" marker is searched for anywhere inside
+    the block instead of at a hard-coded index.
+  - Anchor and tighten the tool-name regex from the unanchored, greedy
+    `(?<TOOL>.+):` to `^(?<TOOL>\S+):[ ]$`, matching only a genuine
+    "start of block" record (name, colon, single trailing space) instead of
+    potentially matching further into a line that merely contains a colon.
+  - Resolve the git repository root once (via `git -C $BucketDir rev-parse
+    --show-toplevel`) and run every `git` command against it explicitly
+    (`git -C $RepoRoot ...`). Previously all `git pull`/`add`/`commit`/`push`
+    calls relied on the caller's current working directory already being the
+    repository, and would fail or operate on the wrong repository otherwise.
+
 ## [0.003] - 2026-11-28
 
 ### Fixed
