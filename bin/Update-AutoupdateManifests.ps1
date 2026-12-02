@@ -33,6 +33,15 @@ begin {
     }
 
     $BucketDir = (Resolve-Path -Path $BucketDir).Path
+
+    # Resolve the repo root once, so all git commands work regardless of the caller's
+    # current working directory, instead of silently assuming $PWD is the repo.
+    $RepoRoot = & git -C $BucketDir rev-parse --show-toplevel 2>$null
+    IF ( $LASTEXITCODE -ne 0 -or -NOT $RepoRoot ) {
+        Write-Host "  ERROR - `"$BucketDir`" does not appear to be inside a git repository."
+        EXIT 1
+    }
+    $RepoRoot = (Resolve-Path -Path $RepoRoot).Path
 }
 #
 process {
@@ -43,17 +52,34 @@ process {
         }
     )
 
+    # checkver.ps1 emits one captured record (via the information stream, 6>&1) per
+    # Write-Host call. Each app's block starts with a record that is *exactly*
+    # "<app>: " (name, colon, single trailing space, nothing else) and is followed by
+    # a variable number of further records (version, messages, "autoupdate available",
+    # ...). Rather than assuming a fixed record count per app (which breaks whenever
+    # checkver.ps1 emits an extra/missing line, e.g. on certain error paths), detect
+    # block boundaries by scanning for the next start-of-block record.
+    $startOfBlock = '^(?<TOOL>\S+):[ ]$'
+
     FOR ( $i=0; $i -lt $manifestsStatus.length; ) {
         IF ( $Verbose ) { Write-Host "   INFO - Working on line NR $i" }
 
-        IF ( $manifestsStatus[$i] -match "(?<TOOL>.+):" ) {
+        IF ( $manifestsStatus[$i] -match $startOfBlock ) {
             $TOOL = $Matches.TOOL
-            $VERSION = $manifestsStatus[$i + 1]
+
+            $blockEnd = $i + 1
+            WHILE ( $blockEnd -lt $manifestsStatus.length -and $manifestsStatus[$blockEnd] -notmatch $startOfBlock ) {
+                $blockEnd++
+            }
+            $block = $manifestsStatus[($i + 1)..($blockEnd - 1)]
+            $VERSION = IF ( $block.Length -gt 0 ) { $block[0] } ELSE { $null }
+            $autoupdateAvailable = @($block | Where-Object { $_ -match ' autoupdate available' }).Length -gt 0
+
             IF ( $Verbose ) { Write-Host "   INFO - `$TOOL is `"$TOOL`", `$VERSION is `"$VERSION`"" }
 
-            IF ( $manifestsStatus[$i + 3] -match " autoupdate available" ) {
+            IF ( $autoupdateAvailable ) {
                 IF ( -NOT $GITPULLED ) {
-                    & git pull --ff-only -q
+                    & git -C $RepoRoot pull --ff-only -q
                     IF ( $LASTEXITCODE -ne 0 ) {
                         Write-Host "  ERROR - 'git pull --ff-only' failed (exit code $LASTEXITCODE). Aborting."
                         EXIT 1
@@ -81,26 +107,21 @@ process {
                     $VERSION = (Get-Content $manifestFile -Raw | ConvertFrom-Json).version
 
                     IF ( -NOT $env:I_AM_A_GITHUB_ACTION ) {
-                      & git add $manifestFile
+                      & git -C $RepoRoot add $manifestFile
                       IF ( $LASTEXITCODE -ne 0 ) { $failed = $True }
-                      & git commit -m "${TOOL}: Update to $VERSION" -- $manifestFile
+                      & git -C $RepoRoot commit -m "${TOOL}: Update to $VERSION" -- $manifestFile
                       IF ( $LASTEXITCODE -ne 0 ) { $failed = $True } ELSE { $GITDOPUSH = $True }
                     }
                 }
-                $i = $i + 4
-            } ELSE { $i = $i + 2 }
+            }
+            $i = $blockEnd
         } ELSE {
             $i++
         }
     }
 
-<# IF ( $manifestsStatus[$i] -ne "DONE" ) {
-    Write-Host " ERROR - Seems like parsing of the `$manifestsStatus ARRAY wasn't succesful, please check"
-    Write-Host "         Last line was `"$manifestsStatus[$i]`""
-} #>
-
     IF ( $GITDOPUSH ) {
-        & git push -q
+        & git -C $RepoRoot push -q
         IF ( $LASTEXITCODE -ne 0 ) {
             Write-Host "  ERROR - 'git push' failed (exit code $LASTEXITCODE)."
             $failed = $True
