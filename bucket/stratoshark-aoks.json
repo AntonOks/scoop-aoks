@@ -1,16 +1,16 @@
 {
     "homepage": "https://stratoshark.org/",
-    "version": "0.10.3",
+    "version": "1.0.0",
     "description": "Stratoshark lets you explore and analyze applications at the system call level using a mature, proven interface based on Wireshark.",
     "license": "GPL-2.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-0.10.3-x64.exe#/dl.7z",
-            "hash": "d044ef8ece8b2cd8e265e577345d6cc656cabee5c2f1866fef83f370147df88b"
+            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-1.0.0-x64.exe#/dl.7z",
+            "hash": "6ea80b2fc906e429a419a1ae75a37d3b474b0154bebbcb9a927e1793c167f502"
         },
         "arm64": {
-            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-0.10.3-arm64.exe#/dl.7z",
-            "hash": "3231ac091c53504f7f181a46f7c87a2c73562eb7230f6ab013019e35c68a6f4e"
+            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-1.0.0-arm64.exe#/dl.7z",
+            "hash": "79f2dbf61ac7bee70f59dc4893f800a93c74505b63e85143bc605073960ce491"
         }
     },
     "bin": "Stratoshark.exe",
@@ -21,7 +21,8 @@
         ]
     ],
     "checkver": {
-        "regex": "The latest release of Stratoshark is ([\\d.]+)\\."
+        "url": "https://www.wireshark.org/update/0/Stratoshark/0.0.0/Windows/x86-64/en-US/stable.xml",
+        "regex": "Version ([\\d.]+)"
     },
     "autoupdate": {
         "architecture": {
