@@ -5,12 +5,14 @@
     "license": "GPL-2.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-1.0.0-x64.exe#/dl.7z",
-            "hash": "6ea80b2fc906e429a419a1ae75a37d3b474b0154bebbcb9a927e1793c167f502"
+            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-1.0.0-x64.msi",
+            "hash": "ce5283443ac46f8f737e1e612dc5b0cdc4199bfce77388ebedea39db539a7725",
+            "extract_dir": "PFiles64\\Stratoshark"
         },
         "arm64": {
-            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-1.0.0-arm64.exe#/dl.7z",
-            "hash": "79f2dbf61ac7bee70f59dc4893f800a93c74505b63e85143bc605073960ce491"
+            "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-1.0.0-arm64.msi",
+            "hash": "9cbe233b8a867902147db9e35c514ce48261c96ee82ee4e2a337a25cdb4589f6",
+            "extract_dir": "PFiles64\\Stratoshark"
         }
     },
     "bin": "Stratoshark.exe",
@@ -27,10 +29,10 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-$version-x64.exe#/dl.7z"
+                "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-$version-x64.msi"
             },
             "arm64": {
-                "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-$version-arm64.exe#/dl.7z"
+                "url": "https://1.na.dl.wireshark.org/win64/Stratoshark-$version-arm64.msi"
             }
         }
     }
