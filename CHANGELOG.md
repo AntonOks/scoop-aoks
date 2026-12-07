@@ -6,6 +6,12 @@ All notable changes to this repository's tooling and manifests are documented in
 
 ### Fixed
 
+- `bucket/transwiz-aoks.json`
+  - Fetch the version page with `curl.exe` in a `checkver.script` instead of relying on
+    `checkver.url`. forensit.com is behind Cloudflare, which answers `.NET` HTTP clients
+    and any user-agent carrying the `PowerShell/*` token with `403 Forbidden`, so
+    `checkver` failed on released Scoop; curl with a Scoop user-agent gets `200`. The
+    existing `>Transwiz ([\d.]+)<` regex is unchanged.
 - `bin/Update-AutoupdateManifests.ps1`
   - Stop parsing `checkver.ps1`'s captured output with fixed per-app offsets
     (`$i + 1`, `$i + 3`, `$i + 4`). That layout only holds as long as `checkver.ps1`
