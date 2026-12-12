@@ -1,0 +1,71 @@
+{
+    "##": "Installs the official signed Hermes Desktop MSIX bundle. The package also publishes the 'hermes' CLI through Windows execution aliases.",
+    "version": "1.0.3",
+    "description": "The self-improving AI agent from Nous Research, with the native desktop app and CLI.",
+    "homepage": "https://hermesagent.com/",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://hermes-assets.nousresearch.com/releases/tag/rc.1-v1.0.3/HermesBundled-1.0.3-win-x64.msix",
+            "hash": "37a37af294c9499f02a7288e1c255418fc845395c68c91aed926e803c8417b9b"
+        },
+        "arm64": {
+            "url": "https://hermes-assets.nousresearch.com/releases/tag/rc.1-v1.0.3/HermesBundled-1.0.3-win-arm64.msix",
+            "hash": "652a9dcc867d851ae3596fdba8968963922f3517ff043d44f39fc0ecd5d62f40"
+        }
+    },
+    "installer": {
+        "script": [
+            "$ErrorActionPreference = 'Stop'",
+            "$pkg = Get-AppxPackage -Name 'NousResearch.HermesBundled' -ErrorAction SilentlyContinue",
+            "if ($pkg -and $pkg.SignatureKind -eq 'Store') {",
+            "    throw 'Hermes Agent is already installed from the Microsoft Store. Remove the Store app first, then retry.'",
+            "}",
+            "Add-AppxPackage -Path \"$dir\\$fname\" -ForceUpdateFromAnyVersion -ForceApplicationShutdown",
+            "Remove-Item \"$dir\\$fname\" -Force"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "$ErrorActionPreference = 'Stop'",
+            "$pkg = Get-AppxPackage -Name 'NousResearch.HermesBundled' -ErrorAction SilentlyContinue",
+            "if ($pkg) { $pkg | Remove-AppxPackage -ErrorAction Stop }"
+        ]
+    },
+    "notes": [
+        "Requires Windows 11 22H2 (10.0.22621.0) or later on x64 or ARM64.",
+        "Installs the signed MSIX desktop bundle. It registers the 'hermes', 'hermes-agent' and 'hermes-acp' commands; open a new terminal afterwards.",
+        "Hermes data stays in '%LOCALAPPDATA%\\hermes' and is shared with other Hermes installs.",
+        "The app also updates itself from the official stable feed. Run 'scoop update hermesagent-aoks' to move to the next stable release tracked by this manifest."
+    ],
+    "checkver": {
+        "url": "https://hermes-assets.nousresearch.com/releases/win32/stable/stable.appinstaller",
+        "script": [
+            "$ErrorActionPreference = 'Stop'",
+            "try {",
+            "    $feed = (Invoke-WebRequest -UseBasicParsing 'https://hermes-assets.nousresearch.com/releases/win32/stable/stable.appinstaller').Content",
+            "    if ($feed -is [byte[]]) { $feed = [Text.Encoding]::UTF8.GetString($feed) }",
+            "    $tagMatch = [regex]::Match($feed, '/releases/tag/(?<tag>[^/\"]+)/HermesBundled-[^\"]+-win\\.msixbundle')",
+            "    if (-not $tagMatch.Success) { return }",
+            "    $tag = $tagMatch.Groups['tag'].Value",
+            "    if ($tag -match '-v(?<ver>\\d+\\.\\d+\\.\\d+)$') { $ver = $Matches['ver'] } else { return }",
+            "    $release = Invoke-RestMethod \"https://api.github.com/repos/NousResearch/hermes-agent/releases/tags/v$ver\" -Headers @{ 'User-Agent' = 'Scoop' }",
+            "    if ($release.prerelease -or $release.draft -or $release.tag_name -ne \"v$ver\") { return }",
+            "    \"$tag $ver\"",
+            "} catch {",
+            "    return",
+            "}"
+        ],
+        "regex": "^(?<tag>\\S+) (?<version>\\S+)$"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://hermes-assets.nousresearch.com/releases/tag/$matchTag/HermesBundled-$version-win-x64.msix"
+            },
+            "arm64": {
+                "url": "https://hermes-assets.nousresearch.com/releases/tag/$matchTag/HermesBundled-$version-win-arm64.msix"
+            }
+        }
+    }
+}
