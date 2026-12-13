@@ -1,5 +1,5 @@
 {
-    "##": "Installs the official signed Hermes Desktop MSIX bundle. The package also publishes the 'hermes' CLI through Windows execution aliases.",
+    "##": "Installs the official signed Hermes Agent desktop bundle (MSIX) as a portable app: the package is unpacked into Scoop's app directory instead of being registered with Windows. The bundle publishes the 'hermes' CLI as well as the desktop shell.",
     "version": "1.0.3",
     "description": "The self-improving AI agent from Nous Research, with the native desktop app and CLI.",
     "homepage": "https://hermesagent.com/",
@@ -14,29 +14,88 @@
             "hash": "652a9dcc867d851ae3596fdba8968963922f3517ff043d44f39fc0ecd5d62f40"
         }
     },
+    "bin": [
+        "app\\resources\\agent-payload\\bin\\hermes.exe",
+        "app\\resources\\agent-payload\\bin\\hermes-agent.exe",
+        "app\\resources\\agent-payload\\bin\\hermes-acp.exe"
+    ],
+    "shortcuts": [
+        [
+            "app\\Hermes Agent.exe",
+            "Hermes Agent"
+        ]
+    ],
     "installer": {
         "script": [
             "$ErrorActionPreference = 'Stop'",
-            "$pkg = Get-AppxPackage -Name 'NousResearch.HermesBundled' -ErrorAction SilentlyContinue",
-            "if ($pkg -and $pkg.SignatureKind -eq 'Store') {",
-            "    throw 'Hermes Agent is already installed from the Microsoft Store. Remove the Store app first, then retry.'",
+            "if (Get-AppxPackage -Name 'NousResearch.HermesBundled' -ErrorAction SilentlyContinue) { throw 'Hermes Agent is already registered as an MSIX or Store app. Remove that copy first, then retry.' }",
+            "$appRoot = Split-Path $dir -Parent",
+            "$running = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($appRoot, 'OrdinalIgnoreCase') })",
+            "foreach ($process in $running) { $window = Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue; if ($window -and $window.MainWindowHandle -ne 0) { $window.CloseMainWindow() | Out-Null } }",
+            "if ($running) { Start-Sleep -Seconds 3 }",
+            "Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($appRoot, 'OrdinalIgnoreCase') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+            "Start-Sleep -Milliseconds 500",
+            "Expand-7zipArchive -Path \"$dir\\$fname\" -DestinationPath $dir -Removal",
+            "function Convert-MsixName([string] $name) {",
+            "    $out = [Text.StringBuilder]::new()",
+            "    $i = 0",
+            "    while ($i -lt $name.Length) {",
+            "        if ($name[$i] -eq '%' -and $i + 2 -lt $name.Length -and $name.Substring($i + 1, 2) -match '^[0-9A-Fa-f]{2}$') {",
+            "            $bytes = [Collections.Generic.List[byte]]::new()",
+            "            while ($i + 2 -lt $name.Length -and $name[$i] -eq '%' -and $name.Substring($i + 1, 2) -match '^[0-9A-Fa-f]{2}$') {",
+            "                $bytes.Add([Convert]::ToByte($name.Substring($i + 1, 2), 16))",
+            "                $i += 3",
+            "            }",
+            "            [void] $out.Append([Text.Encoding]::UTF8.GetString($bytes.ToArray()))",
+            "        } else {",
+            "            [void] $out.Append($name[$i])",
+            "            $i++",
+            "        }",
+            "    }",
+            "    $out.ToString()",
             "}",
-            "Add-AppxPackage -Path \"$dir\\$fname\" -ForceUpdateFromAnyVersion -ForceApplicationShutdown",
-            "Remove-Item \"$dir\\$fname\" -Force"
+            "$root = if ($dir.StartsWith('\\\\')) { '\\\\?\\UNC\\' + $dir.Substring(2) } else { '\\\\?\\' + $dir }",
+            "$pending = [Collections.Generic.Stack[string]]::new()",
+            "$pending.Push($root)",
+            "while ($pending.Count -gt 0) {",
+            "    $parent = $pending.Pop()",
+            "    foreach ($entry in [IO.Directory]::GetFileSystemEntries($parent)) {",
+            "        $leaf = [IO.Path]::GetFileName($entry)",
+            "        if ($leaf -match '%[0-9A-Fa-f]{2}') {",
+            "            $target = [IO.Path]::Combine([IO.Path]::GetDirectoryName($entry), (Convert-MsixName $leaf))",
+            "            if ([IO.Directory]::Exists($entry)) { [IO.Directory]::Move($entry, $target); $pending.Push($target) } else { [IO.File]::Move($entry, $target) }",
+            "        } elseif ([IO.Directory]::Exists($entry)) { $pending.Push($entry) }",
+            "    }",
+            "}",
+            "$exe = Join-Path $dir 'app\\Hermes Agent.exe'",
+            "$key = 'HKCU:\\Software\\Classes\\hermes\\shell\\open\\command'",
+            "New-Item -Path $key -Force | Out-Null",
+            "Set-ItemProperty -Path $key -Name '(default)' -Value ('\"' + $exe + '\" \"%1\"')"
         ]
     },
+    "pre_uninstall": [
+        "$appRoot = Split-Path $dir -Parent",
+        "$running = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($appRoot, 'OrdinalIgnoreCase') })",
+        "foreach ($process in $running) { $window = Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue; if ($window -and $window.MainWindowHandle -ne 0) { $window.CloseMainWindow() | Out-Null } }",
+        "if ($running) { Start-Sleep -Seconds 3 }",
+        "Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($appRoot, 'OrdinalIgnoreCase') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+        "Start-Sleep -Milliseconds 500"
+    ],
     "uninstaller": {
         "script": [
-            "$ErrorActionPreference = 'Stop'",
-            "$pkg = Get-AppxPackage -Name 'NousResearch.HermesBundled' -ErrorAction SilentlyContinue",
-            "if ($pkg) { $pkg | Remove-AppxPackage -ErrorAction Stop }"
+            "$key = 'HKCU:\\Software\\Classes\\hermes\\shell\\open\\command'",
+            "if (Test-Path $key) {",
+            "    $command = (Get-ItemProperty -Path $key).'(default)'",
+            "    if ($command -and $command.IndexOf($dir, [StringComparison]::OrdinalIgnoreCase) -ge 0) { Remove-Item 'HKCU:\\Software\\Classes\\hermes' -Recurse -Force }",
+            "}"
         ]
     },
     "notes": [
         "Requires Windows 11 22H2 (10.0.22621.0) or later on x64 or ARM64.",
-        "Installs the signed MSIX desktop bundle. It registers the 'hermes', 'hermes-agent' and 'hermes-acp' commands; open a new terminal afterwards.",
-        "Hermes data stays in '%LOCALAPPDATA%\\hermes' and is shared with other Hermes installs.",
-        "The app also updates itself from the official stable feed. Run 'scoop update hermesagent-aoks' to move to the next stable release tracked by this manifest."
+        "Unpacked install of the official signed desktop bundle: the 'hermes', 'hermes-agent' and 'hermes-acp' commands are shimmed and a 'Hermes Agent' Start menu shortcut is created. Open a new terminal afterwards.",
+        "Hermes data stays in '%LOCALAPPDATA%\\hermes' and is shared with other Hermes installs; the desktop profile lives in '%APPDATA%\\Hermes'.",
+        "Update with 'scoop update hermesagent-aoks'. The in-app updater and 'hermes update' are inert because the app is not MSIX-registered.",
+        "Each update downloads about 1.7 GB and expands to about 4.2 GB; a running desktop app and its background gateway are stopped automatically before the files are replaced."
     ],
     "checkver": {
         "url": "https://hermes-assets.nousresearch.com/releases/win32/stable/stable.appinstaller",
