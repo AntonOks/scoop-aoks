@@ -16,14 +16,8 @@
     "extract_dir": "Cyberduck CLI",
     "bin": "duck.exe",
     "checkver": {
-        "github": "https://github.com/iterate-ch/cyberduck",
-        "script": [
-            "$curl = (Get-Command curl.exe -ErrorAction SilentlyContinue).Source",
-            "if (-not $curl) { $curl = Join-Path $env:windir 'System32\\curl.exe' }",
-            "$uri = 'https://api.github.com/repos/iterate-ch/cyberduck/releases/latest'",
-            "$json = if ($curl -and (Test-Path -LiteralPath $curl)) { & $curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 60 -H 'Accept: application/vnd.github+json' $uri 2>$null } else { (Invoke-WebRequest $uri -UseBasicParsing -Headers @{ 'Accept' = 'application/vnd.github+json' }).Content }",
-            "($json | Out-String | ConvertFrom-Json).assets | Where-Object { $_.name -like '*-x64.msi' } | ForEach-Object { $_.name }"
-        ],
+        "url": "https://api.github.com/repos/iterate-ch/cyberduck/releases/latest",
+        "jsonpath": "$..assets[?(@.name =~ /-x64\\.msi$/)].name",
         "regex": "duck-([\\d.]+)-x64\\.msi"
     },
     "autoupdate": {
