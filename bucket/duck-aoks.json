@@ -2,17 +2,18 @@
     "homepage": "https://duck.sh/",
     "description": "Cyberduck for the command line interface",
     "license": "GPL-2.0-or-later",
-    "version": "9.4.1.44384",
-    "url": "https://dist.duck.sh/duck-9.4.1.44384.msi",
-    "hash": "477a871700cb072553f120761f9a1793c25c22f3cca64aad96ec8511e4ece618",
+    "version": "9.6.0.46406",
+    "url": "https://github.com/iterate-ch/cyberduck/releases/download/release-9-6-0/duck-9.6.0.46406-x64.msi",
+    "hash": "02e08d0a172158db6ce947c02ca178e2a9fe54eee6e4a862784bae2a88ffd17d",
     "extract_dir": "Cyberduck CLI",
     "bin": "duck.exe",
     "checkver": {
-        "url": "https://dist.duck.sh/",
-        "re": "duck-([\\d.]+).msi"
+        "url": "https://api.github.com/repos/iterate-ch/cyberduck/releases/latest",
+        "jsonpath": "$..assets[?(@.name =~ /-x64\\.msi$/)].name",
+        "regex": "duck-([\\d.]+)-x64\\.msi"
     },
     "autoupdate": {
-        "url": "https://dist.duck.sh/duck-$version.msi"
+        "url": "https://github.com/iterate-ch/cyberduck/releases/download/release-$majorVersion-$minorVersion-$patchVersion/duck-$version-x64.msi"
     },
     "notes": "Additional third party connection profiles can be installed to and found in '%APPDATA%\\Cyberduck\\Profiles'."
 }
