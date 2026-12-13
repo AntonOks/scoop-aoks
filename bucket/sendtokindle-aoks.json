@@ -9,7 +9,7 @@
     "installer": {
         "script": [
             "$ProgressPreference = 'SilentlyContinue'",
-            "$download = Get-Content \"$dir\\download.json\" -Raw | ConvertFrom-Json",
+            "$download = Invoke-RestMethod 'https://www.amazon.com/sendtokindle/download/pc'",
             "$installer = \"$dir\\SendToKindleForPC-installer.exe\"",
             "Invoke-WebRequest -Uri $download.downloadUrl -OutFile $installer -UseBasicParsing",
             "$signature = Get-AuthenticodeSignature $installer",
@@ -40,6 +40,6 @@
         "regex": "(.+)"
     },
     "autoupdate": {
-        "url": "https://www.amazon.com/sendtokindle/download/pc#/download.json"
+        "bin": "SendToKindle.exe"
     }
 }
