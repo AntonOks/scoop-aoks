@@ -6,6 +6,13 @@ All notable changes to this repository's tooling and manifests are documented in
 
 ### Fixed
 
+- `bucket/duck-aoks.json`
+  - Take the version and installer from GitHub Releases instead of `dist.duck.sh`. The
+    latter returns `403 Forbidden` for some networks at the Apache level (independent of
+    the user-agent), which broke both `checkver` and installs. GitHub publishes the same
+    MSI plus its SHA-256 digest; `checkver` reads the asset name because the release tag
+    (`release-9-6-0`) does not contain the full file version.
+  - Update to version `9.6.0.46406` (x64).
 - `bucket/transwiz-aoks.json`
   - Fetch the version page with `curl.exe` in a `checkver.script` instead of relying on
     `checkver.url`. forensit.com is behind Cloudflare, which answers `.NET` HTTP clients
