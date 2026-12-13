@@ -13,9 +13,6 @@ All notable changes to this repository's tooling and manifests are documented in
     MSI plus its SHA-256 digest; `checkver` reads the asset name because the release tag
     (`release-9-6-0`) does not contain the full file version.
   - Update to version `9.6.0.46406` and add an `arm64` architecture alongside `64bit`.
-  - Use `checkver.github` with a small `checkver.script` that reads the release asset
-    names, so the full four-part version is available and the release tag can still be
-    reconstructed for `autoupdate`.
 - `bucket/transwiz-aoks.json`
   - Fetch the version page with `curl.exe` in a `checkver.script` instead of relying on
     `checkver.url`. forensit.com is behind Cloudflare, which answers `.NET` HTTP clients
