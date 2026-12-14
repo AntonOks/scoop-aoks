@@ -13,6 +13,20 @@ All notable changes to this repository's tooling and manifests are documented in
     MSI plus its SHA-256 digest; `checkver` reads the asset name because the release tag
     (`release-9-6-0`) does not contain the full file version.
   - Update to version `9.6.0.46406` and add an `arm64` architecture alongside `64bit`.
+- `bucket/filezilla-aoks.json`
+  - Fix the broken manifest. The project's download pages are now served with an
+    AES-encrypted `contentwrapper` that only yields short-lived signed CDN URLs, the old
+    `download.filezilla-project.org/client/FileZilla_*_win{32,64}.zip` paths redirect to
+    the homepage, and FileZilla's terms prohibit package managers from downloading from
+    their servers. Use the same workaround as Scoop Extras: install from the Chocolatey
+    package (`filezilla.<version>.nupkg`), keep only the installer for the requested
+    architecture in `pre_install`, and extract it with `Expand-7zipArchive` through an
+    `installer.script`.
+  - Update to version `3.72.1`. `checkver` reads the version from the Chocolatey package
+    page and `autoupdate` rebuilds both the package URL and its SHA-256 hash from that
+    page.
+  - Keep the existing `fzdefaults.xml` generation and configuration migration in
+    `pre_install`, and drop the now-unused Firefox `useragent` overrides.
 - `bucket/transwiz-aoks.json`
   - Fetch the version page with `curl.exe` in a `checkver.script` instead of relying on
     `checkver.url`. forensit.com is behind Cloudflare, which answers `.NET` HTTP clients
