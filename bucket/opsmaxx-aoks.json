@@ -1,0 +1,33 @@
+{
+    "version": "0.66.8",
+    "homepage": "https://opsmaxx.dev/",
+    "description": "A free, open-source SSH client, SFTP browser, database manager, secrets vault and secure AI-agent gateway — in one desktop app.",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/OpsMaxx/OpsMaxx/releases/download/v0.66.8/OpsMaxx-0.66.8-portable.exe#/opsmaxx.exe",
+            "hash": "sha512:06b4ce069ce5179fb7ced0130bbbce5c91bb36a02c4cd8a07ec2faaa699ba25499024feec658f72e866545379210cbfe1d5072a6ea4e694ef418befbb816185f"
+        }
+    },
+    "bin": "opsmaxx.exe",
+    "shortcuts": [
+        [
+            "opsmaxx.exe",
+            "OpsMaxx"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/OpsMaxx/OpsMaxx"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/OpsMaxx/OpsMaxx/releases/download/v$version/OpsMaxx-$version-portable.exe#/opsmaxx.exe"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/latest.yml",
+            "regex": "sha512: $base64"
+        }
+    }
+}
