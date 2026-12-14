@@ -6,7 +6,7 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/OpsMaxx/OpsMaxx/releases/download/v0.66.8/OpsMaxx-0.66.8-portable.exe#/opsmaxx.exe",
-            "hash": "sha512:06b4ce069ce5179fb7ced0130bbbce5c91bb36a02c4cd8a07ec2faaa699ba25499024feec658f72e866545379210cbfe1d5072a6ea4e694ef418befbb816185f"
+            "hash": "2708ec4cd96eca574f421f7b5681e582e3091f0495e16caf49f3767faf0ee7f4"
         }
     },
     "bin": "opsmaxx.exe",
@@ -22,12 +22,8 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/OpsMaxx/OpsMaxx/releases/download/v$version/OpsMaxx-$version-portable.exe#/opsmaxx.exe"
+                "url": "https://github.com/OpsMaxx/OpsMaxx/releases/download/v0.66.8/OpsMaxx-0.66.8-portable.exe#/opsmaxx.exe"
             }
-        },
-        "hash": {
-            "url": "$baseurl/latest.yml",
-            "regex": "sha512: $base64"
         }
     }
 }
