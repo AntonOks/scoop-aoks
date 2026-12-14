@@ -16,6 +16,7 @@
             "OpsMaxx"
         ]
     ],
+    "persist": "OpsMaxx-data",
     "checkver": {
         "github": "https://github.com/OpsMaxx/OpsMaxx"
     },
