@@ -50,4 +50,72 @@
 .EXAMPLE
     .\firefox-purge-autostart.ps1
     Removes all "Mozilla-Firefox-*" values from the current user's Run key and
-    prints every removed v
+    prints every removed value with its command line.
+
+.EXAMPLE
+    .\firefox-purge-autostart.ps1 -WhatIf
+    Shows what would be removed, but does not modify the registry.
+
+.NOTES
+    Author : AntonOks (scoop-aoks)
+    Part of: https://github.com/AntonOks/scoop-aoks/tree/master/local
+#>
+[CmdletBinding(SupportsShouldProcess = $true)]
+param()
+
+# The only registry location Firefox uses for its own launch-on-login entry.
+# HKCU means this affects the user running the script, not all Windows users.
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+
+# Nothing to do if the Run key does not exist at all.
+if (-not (Test-Path -LiteralPath $runKey)) {
+    Write-Host 'No Firefox launch-on-login entries found.'
+    return
+}
+
+try {
+    $key = Get-Item -LiteralPath $runKey -ErrorAction Stop
+} catch {
+    Write-Warning "Could not open '$runKey': $($_.Exception.Message)"
+    return
+}
+
+# Only look at values created by Firefox. Other programs' autostart entries
+# are never touched, even if their names contain "Mozilla" or "Firefox".
+$names = @($key.GetValueNames() | Where-Object { $_ -like 'Mozilla-Firefox-*' })
+if ($names.Count -eq 0) {
+    Write-Host 'No Firefox launch-on-login entries found.'
+    return
+}
+
+$removed = 0
+foreach ($name in $names) {
+    # Read the command line first, only so we can show the user what was removed.
+    # DoNotExpandEnvironmentNames keeps values like %ProgramFiles% readable.
+    $value = $null
+    try {
+        $value = $key.GetValue($name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+    } catch {
+    }
+
+    # ShouldProcess makes "-WhatIf" work: with -WhatIf it returns $false and the
+    # removal is skipped (PowerShell prints a "What if:" line instead).
+    if ($PSCmdlet.ShouldProcess("$runKey\$name", 'Remove launch-on-login entry')) {
+        Remove-ItemProperty -LiteralPath $runKey -Name $name -ErrorAction SilentlyContinue
+
+        # Re-read the value names to verify the entry is really gone.
+        $stillExists = @($key.GetValueNames() | Where-Object { $_ -eq $name }).Count -gt 0
+        if (-not $stillExists) {
+            $removed++
+            if ($value -is [string]) {
+                Write-Host "Removed: $name = $value"
+            } else {
+                Write-Host "Removed: $name"
+            }
+        } else {
+            Write-Warning "Could not remove '$name' from '$runKey'."
+        }
+    }
+}
+
+Write-Host "Removed $removed Firefox launch-on-login entry/entries."
