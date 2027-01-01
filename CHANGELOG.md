@@ -1,38 +1,11 @@
 # Changelog
 
-All notable changes to this repository's tooling and manifests are documented in this file.
+All notable changes to this repository's tooling and scripts are documented in this file.
 
 ## [next] - 2026-11-30
 
 ### Fixed
 
-- `bucket/duck-aoks.json`
-  - Take the version and installer from GitHub Releases instead of `dist.duck.sh`. The
-    latter returns `403 Forbidden` for some networks at the Apache level (independent of
-    the user-agent), which broke both `checkver` and installs. GitHub publishes the same
-    MSI plus its SHA-256 digest; `checkver` reads the asset name because the release tag
-    (`release-9-6-0`) does not contain the full file version.
-  - Update to version `9.6.0.46406` and add an `arm64` architecture alongside `64bit`.
-- `bucket/filezilla-aoks.json`
-  - Fix the broken manifest. The project's download pages are now served with an
-    AES-encrypted `contentwrapper` that only yields short-lived signed CDN URLs, the old
-    `download.filezilla-project.org/client/FileZilla_*_win{32,64}.zip` paths redirect to
-    the homepage, and FileZilla's terms prohibit package managers from downloading from
-    their servers. Use the same workaround as Scoop Extras: install from the Chocolatey
-    package (`filezilla.<version>.nupkg`), keep only the installer for the requested
-    architecture in `pre_install`, and extract it with `Expand-7zipArchive` through an
-    `installer.script`.
-  - Update to version `3.72.1`. `checkver` reads the version from the Chocolatey package
-    page and `autoupdate` rebuilds both the package URL and its SHA-256 hash from that
-    page.
-  - Keep the existing `fzdefaults.xml` generation and configuration migration in
-    `pre_install`, and drop the now-unused Firefox `useragent` overrides.
-- `bucket/transwiz-aoks.json`
-  - Fetch the version page with `curl.exe` in a `checkver.script` instead of relying on
-    `checkver.url`. forensit.com is behind Cloudflare, which answers `.NET` HTTP clients
-    and any user-agent carrying the `PowerShell/*` token with `403 Forbidden`, so
-    `checkver` failed on released Scoop; curl with a Scoop user-agent gets `200`. The
-    existing `>Transwiz ([\d.]+)<` regex is unchanged.
 - `bin/Update-AutoupdateManifests.ps1`
   - Stop parsing `checkver.ps1`'s captured output with fixed per-app offsets
     (`$i + 1`, `$i + 3`, `$i + 4`). That layout only holds as long as `checkver.ps1`
