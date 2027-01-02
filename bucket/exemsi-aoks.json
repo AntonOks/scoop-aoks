@@ -1,12 +1,12 @@
 {
-    "version": "27.0.56",
+    "version": "27.0.57",
     "description": "Convert executable installers to MSI packages fast and easy.",
     "homepage": "https://www.exemsi.com/",
     "license": "https://www.exemsi.com/eula/",
     "architecture": {
         "64bit": {
-            "url": "https://www.exemsi.com/downloads/msi_wrapper/MSI_Wrapper_27_0_56_0.msi",
-            "hash": "c389fd2fad9d60cf9b7b87cd6cf4c2dd8d984bbc5dad23185a4b59a931cdd52f"
+            "url": "https://www.exemsi.com/downloads/msi_wrapper/MSI_Wrapper_27_0_57_0.msi",
+            "hash": "7a255c04c1b4fc9c017c42b0ab9eac81a7b67a7f2dce77b383960395aed9b31b"
         }
     },
     "extract_dir": "MSI Wrapper",
